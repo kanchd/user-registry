@@ -13,13 +13,15 @@ A small API for managing users, with a React single page app.
 docker compose up --build
 ```
 
-The API listens on http://localhost:3000. Check that it is up:
+| | |
+|---|---|
+| Web app | http://localhost:8080 |
+| API | http://localhost:3000 |
+| API health check | http://localhost:3000/up |
 
-```bash
-curl -i http://localhost:3000/up
-```
+Log in with one of the [demo accounts](#log-in).
 
-If port 3000 is taken, choose another with `API_PORT=3001 docker compose up --build`.
+If a port is taken, choose another with `WEB_PORT=8081 API_PORT=3001 docker compose up --build`.
 
 Data is kept in a Docker volume between runs. `docker compose down -v` removes it.
 
@@ -84,7 +86,7 @@ Errors share one shape. `fields` is only present on a 422:
 }
 ```
 
-## Run without Docker
+## Run the API without Docker
 
 Requires Ruby 4.0.10 (see `api/.ruby-version`).
 
@@ -94,7 +96,7 @@ bin/setup --skip-server
 bin/rails server
 ```
 
-## Run the web app
+## Run the web app without Docker
 
 Requires Node 24. Start the API first, then:
 

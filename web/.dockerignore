@@ -1,0 +1,7 @@
+.env*
+.DS_Store
+Dockerfile
+.dockerignore
+coverage
+dist
+node_modules
