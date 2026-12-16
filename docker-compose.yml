@@ -5,6 +5,7 @@ services:
       # Local-only default so a fresh clone runs. Set a real value anywhere else.
       SECRET_KEY_BASE: ${SECRET_KEY_BASE:-insecure-local-development-secret}
       FORCE_SSL: "false"
+      SEED_DEMO_DATA: "true"
     ports:
       - "127.0.0.1:${API_PORT:-3000}:3000"
     volumes:

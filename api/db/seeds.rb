@@ -1,9 +1,7 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
-#
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+return unless Rails.env.development? || ENV["SEED_DEMO_DATA"] == "true"
+
+[
+  { first_name: "Ada", last_name: "Lovelace", date_of_birth: "1815-12-10" },
+  { first_name: "Grace", last_name: "Hopper", date_of_birth: "1906-12-09" },
+  { first_name: "Alan", last_name: "Turing", date_of_birth: "1912-06-23" }
+].each { |attributes| User.find_or_create_by!(attributes) }
