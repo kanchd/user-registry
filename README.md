@@ -44,6 +44,45 @@ curl "http://localhost:3000/api/v1/users?page=1&per_page=25" \
   -H "Authorization: Bearer <access_token>"
 ```
 
+## Endpoints
+
+| Method | Path | Who | Success |
+|---|---|---|---|
+| `POST` | `/api/v1/session` | Anyone | 201 |
+| `GET` | `/api/v1/users` | Any account | 200 |
+| `POST` | `/api/v1/users` | Admin | 201 |
+| `PATCH` | `/api/v1/users/:id` | Admin | 200 |
+
+Create a user:
+
+```bash
+curl -X POST http://localhost:3000/api/v1/users \
+  -H "Authorization: Bearer <access_token>" \
+  -H "Content-Type: application/json" \
+  -d '{"first_name": "Katherine", "last_name": "Johnson", "date_of_birth": "1918-08-26"}'
+```
+
+Change one field:
+
+```bash
+curl -X PATCH http://localhost:3000/api/v1/users/1 \
+  -H "Authorization: Bearer <access_token>" \
+  -H "Content-Type: application/json" \
+  -d '{"last_name": "King"}'
+```
+
+Errors share one shape. `fields` is only present on a 422:
+
+```json
+{
+  "error": {
+    "code": "validation_failed",
+    "message": "Validation failed",
+    "fields": { "last_name": ["can't be blank"] }
+  }
+}
+```
+
 ## Run without Docker
 
 Requires Ruby 4.0.10 (see `api/.ruby-version`).
