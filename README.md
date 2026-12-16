@@ -1,10 +1,11 @@
 # User Registry
 
-A small API for managing users, with a React single page app to follow.
+A small API for managing users, with a React single page app.
 
 | Path | Contents |
 |---|---|
 | `api/` | Rails 8.1 API, SQLite, RSpec |
+| `web/` | React 19 single page app, TypeScript, Vite, Vitest |
 
 ## Run with Docker
 
@@ -93,9 +94,21 @@ bin/setup --skip-server
 bin/rails server
 ```
 
+## Run the web app
+
+Requires Node 24. Start the API first, then:
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+Open http://localhost:5173 and log in with a demo account. Vite forwards `/api` to http://localhost:3000. Set `API_URL` to use another address.
+
 ## Run the tests
 
 ```bash
-cd api
-bundle exec rspec
+cd api && bin/ci          # lint, RSpec, gem audit, Brakeman
+cd web && npm run check   # lint, Vitest, type check and build
 ```
