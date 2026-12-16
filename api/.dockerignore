@@ -1,0 +1,15 @@
+.git
+.bundle
+.env*
+*.key
+.DS_Store
+Dockerfile
+.dockerignore
+coverage
+log/*
+!log/.keep
+spec
+storage/*
+!storage/.keep
+tmp
+vendor/bundle
