@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it } from 'vitest'
 import type { Account } from '../api/session'
@@ -85,6 +85,26 @@ it('lets an admin edit a user', async () => {
   expect(JSON.parse(String(fetch.mock.calls[2][1]?.body))).toEqual({ last_name: 'Murray' })
 })
 
+it('closes the form without saving when cancelled', async () => {
+  const fetch = await openUsers('admin', usersResponse([grace]))
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Edit Grace Hopper' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+  expect(screen.queryByRole('form')).not.toBeInTheDocument()
+  expect(fetch).toHaveBeenCalledTimes(2)
+})
+
+it('loads the right details when switching from one user to another', async () => {
+  await openUsers('admin', usersResponse([grace, ada]))
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Edit Grace Hopper' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Edit Ada Lovelace' }))
+
+  expect(screen.getByLabelText('First name')).toHaveValue('Ada')
+  expect(screen.getByLabelText('Last name')).toHaveValue('Lovelace')
+})
+
 it('shows validation errors beside the field and keeps the input', async () => {
   await openUsers(
     'admin',
@@ -148,6 +168,23 @@ it('keeps showing the current page number when the next page fails to load', asy
   await userEvent.click(screen.getByRole('button', { name: 'Next' }))
   expect(await screen.findByText('Page 2 of 2')).toBeInTheDocument()
   expect(screen.getByRole('row', { name: /Ada/ })).toBeInTheDocument()
+})
+
+it('ignores a slow response for a page the user has left', async () => {
+  const meta = { per_page: 1, total: 3 }
+  const alan = { id: 3, first_name: 'Alan', last_name: 'Turing', date_of_birth: '1912-06-23' }
+  const fetch = await openUsers('viewer', usersResponse([ada], { ...meta, page: 2 }))
+  let finishSlowRequest!: (response: Response) => void
+  fetch.mockReturnValueOnce(new Promise((resolve) => (finishSlowRequest = resolve)))
+  fetch.mockResolvedValueOnce(usersResponse([alan], { ...meta, page: 3 }))
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Previous' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+  await screen.findByRole('row', { name: /Alan/ })
+  await act(async () => finishSlowRequest(usersResponse([grace], meta)))
+
+  expect(screen.getByRole('row', { name: /Alan/ })).toBeInTheDocument()
+  expect(screen.queryByRole('row', { name: /Grace/ })).not.toBeInTheDocument()
 })
 
 it('opens the last page after adding a user', async () => {
