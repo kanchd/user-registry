@@ -1,18 +1,7 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it } from 'vitest'
-import { renderApp, stubFetch } from '../test/helpers'
-
-const sessionResponse = {
-  access_token: 'a-token',
-  account: { email: 'admin@example.com', role: 'admin' },
-}
-
-async function submitLogin() {
-  await userEvent.type(screen.getByLabelText('Email'), 'admin@example.com')
-  await userEvent.type(screen.getByLabelText('Password'), 'demo-password')
-  await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
-}
+import { errorResponse, renderApp, sessionResponse, stubFetch, submitLogin, usersResponse } from '../test/helpers'
 
 it('sends visitors to the login page', () => {
   renderApp('/users')
@@ -22,8 +11,7 @@ it('sends visitors to the login page', () => {
 })
 
 it('logs in and opens the users page', async () => {
-  const fetch = stubFetch()
-  fetch.mockResolvedValueOnce(Response.json(sessionResponse, { status: 201 }))
+  const fetch = stubFetch(sessionResponse(), usersResponse())
   renderApp('/users')
 
   await submitLogin()
@@ -40,7 +28,7 @@ it('logs in and opens the users page', async () => {
 })
 
 it('keeps the token out of browser storage', async () => {
-  stubFetch().mockResolvedValueOnce(Response.json(sessionResponse, { status: 201 }))
+  stubFetch(sessionResponse(), usersResponse())
   renderApp()
 
   await submitLogin()
@@ -51,12 +39,7 @@ it('keeps the token out of browser storage', async () => {
 })
 
 it('shows why a login failed and lets the user try again', async () => {
-  stubFetch().mockResolvedValueOnce(
-    Response.json(
-      { error: { code: 'invalid_credentials', message: 'Email or password is incorrect' } },
-      { status: 401 },
-    ),
-  )
+  stubFetch(errorResponse(401, { code: 'invalid_credentials', message: 'Email or password is incorrect' }))
   renderApp()
 
   await submitLogin()
@@ -76,7 +59,7 @@ it('explains when the server cannot be reached', async () => {
 })
 
 it('handles an error response that is not JSON', async () => {
-  stubFetch().mockResolvedValueOnce(new Response('<h1>Bad Gateway</h1>', { status: 502 }))
+  stubFetch(new Response('<h1>Bad Gateway</h1>', { status: 502 }))
   renderApp()
 
   await submitLogin()
@@ -85,11 +68,22 @@ it('handles an error response that is not JSON', async () => {
 })
 
 it('returns to the login page after logging out', async () => {
-  stubFetch().mockResolvedValueOnce(Response.json(sessionResponse, { status: 201 }))
+  stubFetch(sessionResponse(), usersResponse())
   renderApp()
   await submitLogin()
 
   await userEvent.click(await screen.findByRole('button', { name: 'Log out' }))
 
+  expect(screen.getByRole('button', { name: 'Log in' })).toBeInTheDocument()
+  expect(screen.queryByText(/session has expired/)).not.toBeInTheDocument()
+})
+
+it('asks the user to log in again when the API rejects their token', async () => {
+  stubFetch(sessionResponse(), errorResponse(401, { code: 'invalid_token', message: 'A valid access token is required' }))
+  renderApp()
+
+  await submitLogin()
+
+  expect(await screen.findByText(/session has expired/)).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Log in' })).toBeInTheDocument()
 })

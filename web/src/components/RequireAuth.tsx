@@ -1,5 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
-import { useAuth } from './AuthContext'
+import { useAuth } from '../hooks/useAuth'
 
 export function RequireAuth() {
   const { session } = useAuth()

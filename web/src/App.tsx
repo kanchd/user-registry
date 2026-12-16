@@ -1,8 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router'
-import { LoginPage } from './auth/LoginPage'
-import { RequireAuth } from './auth/RequireAuth'
+import { LoginPage } from './pages/LoginPage'
+import { RequireAuth } from './components/RequireAuth'
 import { Layout } from './components/Layout'
-import { UsersPage } from './features/users/UsersPage'
+import { UsersPage } from './pages/UsersPage'
 
 export function App() {
   return (

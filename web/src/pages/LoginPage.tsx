@@ -2,10 +2,10 @@ import { useState, type SubmitEvent } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { ApiError } from '../api/request'
 import { TextField } from '../components/TextField'
-import { useAuth } from './AuthContext'
+import { useAuth } from '../hooks/useAuth'
 
 export function LoginPage() {
-  const { session, logIn } = useAuth()
+  const { session, expired, logIn } = useAuth()
   const location = useLocation()
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -31,6 +31,7 @@ export function LoginPage() {
   return (
     <main className="login">
       <h1>User Registry</h1>
+      {expired && <p role="status">Your session has expired. Please log in again.</p>}
       <form className="card" onSubmit={handleSubmit}>
         {error && (
           <p className="alert" role="alert">
