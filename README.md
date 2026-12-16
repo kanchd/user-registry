@@ -22,6 +22,23 @@ If port 3000 is taken, choose another with `API_PORT=3001 docker compose up --bu
 
 Data is kept in a Docker volume between runs. `docker compose down -v` removes it.
 
+## Log in
+
+The Docker and development setups include two demo accounts, both with the password `demo-password`:
+
+| Email | Role |
+|---|---|
+| `admin@example.com` | admin |
+| `viewer@example.com` | viewer |
+
+```bash
+curl -X POST http://localhost:3000/api/v1/session \
+  -H "Content-Type: application/json" \
+  -d '{"email": "admin@example.com", "password": "demo-password"}'
+```
+
+The response contains an `access_token` that is valid for one hour.
+
 ## Run without Docker
 
 Requires Ruby 4.0.10 (see `api/.ruby-version`).
