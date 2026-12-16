@@ -37,7 +37,7 @@ class AccessToken
     private
 
     def signing_key
-      Rails.application.key_generator.generate_key("access_token", 32)
+      Rails.application.key_generator.generate_key("access_token", 64)
     end
   end
 end

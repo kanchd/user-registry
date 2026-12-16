@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe AccessToken do
   let(:account) { Account.create!(email: "ada@example.com", password: "correct-horse") }
   let(:token) { described_class.issue(account) }
-  let(:signing_key) { Rails.application.key_generator.generate_key("access_token", 32) }
+  let(:signing_key) { Rails.application.key_generator.generate_key("access_token", 64) }
   let(:claims) do
     {
       iss: described_class::ISSUER,
@@ -46,7 +46,7 @@ RSpec.describe AccessToken do
   {
     "a missing token" => -> { nil },
     "a malformed token" => -> { "not-a-jwt" },
-    "a token signed with another key" => -> { sign(claims, key: "x" * 32) },
+    "a token signed with another key" => -> { sign(claims, key: "x" * 64) },
     "an unsigned token" => -> { sign(claims, key: nil, algorithm: "none") },
     "a token signed with another algorithm" => -> { sign(claims, algorithm: "HS512") },
     "a token from another issuer" => -> { sign(claims.merge(iss: "someone-else")) },

@@ -25,7 +25,7 @@ RUN bundle install && \
     rm -rf ~/.bundle "${BUNDLE_PATH}"/ruby/*/cache
 
 COPY . .
-RUN bundle exec bootsnap precompile --gemfile app/ lib/ config/
+RUN bundle exec bootsnap precompile --gemfile app/ config/
 
 
 FROM base
