@@ -1,0 +1,26 @@
+# OS and editor files
+.DS_Store
+.idea/
+.vscode/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.key
+
+# Rails API
+/api/.bundle/
+/api/vendor/bundle/
+/api/log/*
+!/api/log/.keep
+/api/tmp/
+/api/storage/*
+!/api/storage/.keep
+/api/coverage/
+/api/spec/examples.txt
+
+# React SPA
+node_modules/
+/web/dist/
+/web/coverage/
