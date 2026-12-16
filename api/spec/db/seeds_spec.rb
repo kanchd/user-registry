@@ -9,6 +9,21 @@ RSpec.describe "Database seeds" do
     ENV["SEED_DEMO_DATA"] = original
   end
 
+  it "creates nothing unless demo data is requested" do
+    seed
+
+    expect(Account.count).to eq(0)
+    expect(User.count).to eq(0)
+  end
+
+  it "creates one demo account for each role" do
+    seed(demo_data: "true")
+
+    expect(Account.pluck(:email, :role)).to contain_exactly(
+      [ "admin@example.com", "admin" ], [ "viewer@example.com", "viewer" ]
+    )
+  end
+
   it "does not recreate demo users that were edited" do
     seed(demo_data: "true")
     User.first.update!(last_name: "King")
