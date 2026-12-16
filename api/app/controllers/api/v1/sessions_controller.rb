@@ -3,6 +3,7 @@ module Api
     class SessionsController < ApplicationController
       RATE_LIMIT_WINDOW = 3.minutes
 
+      allow_unauthenticated_access
       rate_limit to: 10, within: RATE_LIMIT_WINDOW, with: :render_rate_limited
 
       def create
@@ -12,7 +13,7 @@ module Api
           response.headers["Cache-Control"] = "no-store"
           render json: session_json(account), status: :created
         else
-          render_error :unauthorized, "invalid_credentials", "Email or password is incorrect"
+          render_unauthorized "invalid_credentials", "Email or password is incorrect"
         end
       end
 

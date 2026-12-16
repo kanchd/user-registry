@@ -37,7 +37,12 @@ curl -X POST http://localhost:3000/api/v1/session \
   -d '{"email": "admin@example.com", "password": "demo-password"}'
 ```
 
-The response contains an `access_token` that is valid for one hour.
+The response contains an `access_token` that is valid for one hour. Send it with every other request:
+
+```bash
+curl "http://localhost:3000/api/v1/users?page=1&per_page=25" \
+  -H "Authorization: Bearer <access_token>"
+```
 
 ## Run without Docker
 

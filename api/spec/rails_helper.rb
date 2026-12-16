@@ -34,6 +34,8 @@ begin
 rescue ActiveRecord::PendingMigrationError => e
   abort e.to_s.strip
 end
+require_relative "support/authentication_helpers"
+
 RSpec.configure do |config|
   # Remove this line if you're not using ActiveRecord or ActiveRecord fixtures
   config.fixture_paths = [
@@ -47,6 +49,7 @@ RSpec.configure do |config|
 
   config.before { Rails.cache.clear }
   config.include ActiveSupport::Testing::TimeHelpers
+  config.include AuthenticationHelpers, type: :request
 
   # You can uncomment this line to turn off ActiveRecord support entirely.
   # config.use_active_record = false

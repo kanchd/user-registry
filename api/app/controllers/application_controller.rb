@@ -1,4 +1,6 @@
 class ApplicationController < ActionController::API
+  include Authentication
+
   rescue_from ActionController::ParameterMissing do |error|
     render_error :bad_request, "parameter_missing", "#{error.param} is required"
   end
